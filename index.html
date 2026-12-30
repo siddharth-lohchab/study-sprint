@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b2b">
+  <title>StudySprint — Study planner</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="./"><img src="./icon.svg" alt="" width="40" height="40">StudySprint</a>
+    <span class="badge">STUDY WORKSPACE</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">YOUR STUDY DASHBOARD</p>
+      <h1>Make time to learn.</h1>
+      <p class="lead">Plan your study tasks, track progress and focus one session at a time.</p>
+    </section>
+    <div class="layout">
+      <section class="panel tasks" aria-labelledby="tasks-title">
+        <div class="section-heading"><div><p class="eyebrow">01 / PLANNER</p><h2 id="tasks-title">Study tasks</h2></div><span id="count" class="pill"></span></div>
+        <form id="task-form">
+          <label for="title">Task name</label>
+          <input id="title" name="title" maxlength="100" placeholder="e.g. Review linear algebra" required>
+          <div class="fields">
+            <div><label for="subject">Subject</label><input id="subject" maxlength="40" placeholder="e.g. Mathematics" required></div>
+            <div><label for="minutes">Minutes</label><input id="minutes" type="number" min="5" max="480" value="25" required></div>
+          </div>
+          <button class="primary" type="submit">+ Add task</button>
+        </form>
+        <div class="filters" aria-label="Filter tasks">
+          <button data-filter="all" aria-pressed="true">All</button>
+          <button data-filter="active" aria-pressed="false">Active</button>
+          <button data-filter="done" aria-pressed="false">Done</button>
+        </div>
+        <ul id="task-list" aria-live="polite"></ul>
+      </section>
+      <aside class="sidebar">
+        <section class="panel" aria-labelledby="progress-title">
+          <p class="eyebrow">02 / OVERVIEW</p><h2 id="progress-title">Progress</h2>
+          <div class="stat"><strong id="percent">0%</strong><span>tasks completed</span></div>
+          <progress id="progress" max="100" value="0" aria-label="Task completion"></progress>
+          <p id="remaining" class="muted"></p>
+        </section>
+        <section class="panel focus" aria-labelledby="focus-title">
+          <p class="eyebrow">03 / FOCUS</p><h2 id="focus-title">Focus timer</h2>
+          <p class="clock" id="clock" role="timer">25:00</p>
+          <div class="timer-actions"><button id="toggle" class="primary">Start</button><button id="reset">Reset</button></div>
+          <p id="timer-status" class="muted" aria-live="polite">Ready for a 25-minute session.</p>
+        </section>
+      </aside>
+    </div>
+    <footer>Tasks are saved in this browser. Built with HTML, CSS and JavaScript.</footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
