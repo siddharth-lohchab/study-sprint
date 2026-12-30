@@ -2,6 +2,8 @@
 
 A responsive study dashboard for students who want to plan tasks and run focused study sessions.
 
+**Live demo:** https://siddharth-lohchab.github.io/study-sprint/
+
 ## Features
 
 - Add study tasks with a subject and estimated duration
