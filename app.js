@@ -1,0 +1,84 @@
+import { makeTask, summarize, filterTasks, formatTime } from './planner.js';
+const $ = id => document.getElementById(id);
+const key = 'studysprint.tasks.v1';
+let tasks = [];
+try {
+  const stored = JSON.parse(localStorage.getItem(key) || '[]');
+  if (Array.isArray(stored)) tasks = stored.filter(t => t && typeof t.id === 'string' &&
+    typeof t.title === 'string' && typeof t.subject === 'string' && Number.isInteger(t.minutes) &&
+    t.minutes >= 5 && t.minutes <= 480 && typeof t.done === 'boolean');
+} catch { /* Start with an empty planner if saved data is unavailable. */ }
+let filter = 'all';
+function persist() {
+  try { localStorage.setItem(key, JSON.stringify(tasks)); }
+  catch { $('timer-status').textContent = 'Browser storage is unavailable. Changes will last for this visit.'; }
+}
+function render() {
+  const list = $('task-list');
+  list.replaceChildren();
+  const visible = filterTasks(tasks, filter);
+  if (!visible.length) {
+    const empty = document.createElement('li');
+    empty.className = 'empty';
+    empty.textContent = tasks.length ? 'No tasks match this filter.' : 'Add your first study task above.';
+    list.append(empty);
+  }
+  for (const task of visible) {
+    const row = document.createElement('li');
+    row.className = 'task-row' + (task.done ? ' done' : '');
+    const check = document.createElement('input');
+    check.type = 'checkbox'; check.checked = task.done;
+    check.setAttribute('aria-label', 'Mark ' + task.title + ' complete');
+    check.addEventListener('change', () => { task.done = check.checked; persist(); render(); });
+    const copy = document.createElement('div'); copy.className = 'task-copy';
+    const title = document.createElement('strong'); title.textContent = task.title;
+    const detail = document.createElement('small'); detail.textContent = task.subject + ' · ' + task.minutes + ' min';
+    copy.append(title, detail);
+    const remove = document.createElement('button'); remove.className = 'remove'; remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', 'Remove ' + task.title);
+    remove.addEventListener('click', () => { tasks = tasks.filter(t => t.id !== task.id); persist(); render(); });
+    row.append(check, copy, remove); list.append(row);
+  }
+  const stats = summarize(tasks);
+  $('count').textContent = stats.total + ' tasks';
+  $('percent').textContent = stats.percent + '%';
+  $('progress').value = stats.percent;
+  $('remaining').textContent = stats.completed + ' of ' + stats.total + ' complete · ' + stats.remainingMinutes + ' min remaining';
+}
+$('task-form').addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    tasks.push(makeTask($('title').value, $('subject').value, $('minutes').value, crypto.randomUUID()));
+    persist(); render(); event.target.reset(); $('title').focus();
+  } catch (error) { $('title').setCustomValidity(error.message); $('title').reportValidity(); }
+});
+$('title').addEventListener('input', () => $('title').setCustomValidity(''));
+document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+  filter = button.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+  render();
+}));
+let seconds = 1500, deadline = null, interval = null;
+function drawClock() { $('clock').textContent = formatTime(seconds); }
+function stopClock() {
+  if (interval !== null) clearInterval(interval);
+  interval = null; deadline = null;
+}
+$('toggle').addEventListener('click', () => {
+  if (deadline !== null) {
+    seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    stopClock(); $('toggle').textContent = 'Resume'; $('timer-status').textContent = 'Session paused.'; drawClock(); return;
+  }
+  if (!seconds) seconds = 1500;
+  deadline = Date.now() + seconds * 1000;
+  $('toggle').textContent = 'Pause'; $('timer-status').textContent = 'Focus session in progress.';
+  interval = setInterval(() => {
+    seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); drawClock();
+    if (!seconds) { stopClock(); $('toggle').textContent = 'Start'; $('timer-status').textContent = 'Session complete. Take a break.'; }
+  }, 250);
+});
+$('reset').addEventListener('click', () => {
+  stopClock(); seconds = 1500; drawClock(); $('toggle').textContent = 'Start';
+  $('timer-status').textContent = 'Ready for a 25-minute session.';
+});
+render(); drawClock();
