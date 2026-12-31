@@ -32,7 +32,7 @@ function render() {
     check.addEventListener('change', () => { task.done = check.checked; persist(); render(); });
     const copy = document.createElement('div'); copy.className = 'task-copy';
     const title = document.createElement('strong'); title.textContent = task.title;
-    const detail = document.createElement('small'); detail.textContent = task.subject + ' · ' + task.minutes + ' min';
+    const detail = document.createElement('small'); detail.textContent = task.subject + ' · ' + task.minutes + ' min' + (task.dueDate ? ' · Due ' + task.dueDate : '');
     copy.append(title, detail);
     const remove = document.createElement('button'); remove.className = 'remove'; remove.textContent = 'Remove';
     remove.setAttribute('aria-label', 'Remove ' + task.title);
@@ -48,7 +48,7 @@ function render() {
 $('task-form').addEventListener('submit', event => {
   event.preventDefault();
   try {
-    tasks.push(makeTask($('title').value, $('subject').value, $('minutes').value, crypto.randomUUID()));
+    tasks.push(makeTask($('title').value, $('subject').value, $('minutes').value, crypto.randomUUID(), $('due-date').value));
     persist(); render(); event.target.reset(); $('title').focus();
   } catch (error) { $('title').setCustomValidity(error.message); $('title').reportValidity(); }
 });
