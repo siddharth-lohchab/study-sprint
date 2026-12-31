@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeTask, summarize, filterTasks, formatTime } from '../planner.js';
+import { makeTask, summarize, filterTasks, formatTime, validDueDate } from '../planner.js';
 test('task creation trims labels and validates duration', () => {
   assert.deepEqual(makeTask(' Read ', ' ML ', '25', 'a'), {id:'a',title:'Read',subject:'ML',minutes:25,done:false});
   for (const args of [['','ML',25],['Read','',25],['Read','ML',4],['Read','ML',481],['Read','ML',5.5]]) {
@@ -22,4 +22,13 @@ test('timer formats boundary values', () => {
   assert.equal(formatTime(1500),'25:00');
   assert.equal(formatTime(59.2),'01:00');
   assert.equal(formatTime(-2),'00:00');
+});
+
+test('optional due dates validate calendar days', () => {
+  assert.equal(validDueDate(''), true);
+  assert.equal(validDueDate('2028-02-29'), true);
+  assert.equal(validDueDate('2027-02-29'), false);
+  assert.equal(validDueDate('2026-13-01'), false);
+  assert.equal(makeTask('Read','ML',25,'a','2027-01-02').dueDate, '2027-01-02');
+  assert.throws(() => makeTask('Read','ML',25,'a','2027-02-30'), RangeError);
 });
