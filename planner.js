@@ -1,4 +1,10 @@
-export function makeTask(title, subject, minutes, id) {
+export function validDueDate(value) {
+  if (!value) return true;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+export function makeTask(title, subject, minutes, id, dueDate = '') {
   const cleanTitle = String(title).trim();
   const cleanSubject = String(subject).trim();
   const duration = Number(minutes);
@@ -6,7 +12,8 @@ export function makeTask(title, subject, minutes, id) {
       !Number.isInteger(duration) || duration < 5 || duration > 480) {
     throw new RangeError('Enter a task, subject and 5–480 whole minutes.');
   }
-  return { id, title: cleanTitle, subject: cleanSubject, minutes: duration, done: false };
+  if (!validDueDate(dueDate)) throw new RangeError('Enter a valid due date.');
+  return { id, title: cleanTitle, subject: cleanSubject, minutes: duration, done: false, ...(dueDate ? { dueDate } : {}) };
 }
 export function summarize(tasks) {
   const completed = tasks.filter(task => task.done).length;
