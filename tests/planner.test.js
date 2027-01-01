@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeTask, summarize, filterTasks, formatTime, validDueDate } from '../planner.js';
+import { makeTask, summarize, filterTasks, formatTime, validDueDate, updateTask } from '../planner.js';
 test('task creation trims labels and validates duration', () => {
   assert.deepEqual(makeTask(' Read ', ' ML ', '25', 'a'), {id:'a',title:'Read',subject:'ML',minutes:25,done:false});
   for (const args of [['','ML',25],['Read','',25],['Read','ML',4],['Read','ML',481],['Read','ML',5.5]]) {
@@ -31,4 +31,12 @@ test('optional due dates validate calendar days', () => {
   assert.equal(validDueDate('2026-13-01'), false);
   assert.equal(makeTask('Read','ML',25,'a','2027-01-02').dueDate, '2027-01-02');
   assert.throws(() => makeTask('Read','ML',25,'a','2027-02-30'), RangeError);
+});
+
+test('editing preserves identity and completion and can clear due date', () => {
+  const original = { ...makeTask('Read','ML',25,'a','2027-01-02'), done:true };
+  const edited = updateTask(original,'Review','Math',30);
+  assert.deepEqual(edited, {id:'a',title:'Review',subject:'Math',minutes:30,done:true});
+  assert.equal(original.dueDate,'2027-01-02');
+  assert.throws(() => updateTask(original,'','Math',30), RangeError);
 });
