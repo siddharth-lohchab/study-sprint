@@ -1,4 +1,4 @@
-import { makeTask, summarize, filterTasks, formatTime } from './planner.js';
+import { makeTask, summarize, filterTasks, formatTime, updateTask } from './planner.js';
 const $ = id => document.getElementById(id);
 const key = 'studysprint.tasks.v1';
 let tasks = [];
@@ -9,6 +9,18 @@ try {
     t.minutes >= 5 && t.minutes <= 480 && typeof t.done === 'boolean');
 } catch { /* Start with an empty planner if saved data is unavailable. */ }
 let filter = 'all';
+let editingId = null;
+function endEdit() {
+  editingId = null; $('task-form').reset();
+  $('submit-task').textContent = '+ Add task'; $('cancel-edit').hidden = true;
+  $('title').setCustomValidity('');
+}
+function editTask(task) {
+  editingId = task.id; $('title').value = task.title; $('subject').value = task.subject;
+  $('minutes').value = task.minutes; $('due-date').value = task.dueDate || '';
+  $('submit-task').textContent = 'Save changes'; $('cancel-edit').hidden = false; $('title').focus();
+}
+$('cancel-edit').addEventListener('click', endEdit);
 function persist() {
   try { localStorage.setItem(key, JSON.stringify(tasks)); }
   catch { $('timer-status').textContent = 'Browser storage is unavailable. Changes will last for this visit.'; }
@@ -36,8 +48,11 @@ function render() {
     copy.append(title, detail);
     const remove = document.createElement('button'); remove.className = 'remove'; remove.textContent = 'Remove';
     remove.setAttribute('aria-label', 'Remove ' + task.title);
-    remove.addEventListener('click', () => { tasks = tasks.filter(t => t.id !== task.id); persist(); render(); });
-    row.append(check, copy, remove); list.append(row);
+    remove.addEventListener('click', () => { tasks = tasks.filter(t => t.id !== task.id); if (editingId === task.id) endEdit(); persist(); render(); });
+    const edit = document.createElement('button'); edit.className = 'remove'; edit.textContent = 'Edit';
+    edit.setAttribute('aria-label', 'Edit ' + task.title);
+    edit.addEventListener('click', () => editTask(task));
+    row.append(check, copy, edit, remove); list.append(row);
   }
   const stats = summarize(tasks);
   $('count').textContent = stats.total + ' tasks';
@@ -48,8 +63,15 @@ function render() {
 $('task-form').addEventListener('submit', event => {
   event.preventDefault();
   try {
-    tasks.push(makeTask($('title').value, $('subject').value, $('minutes').value, crypto.randomUUID(), $('due-date').value));
-    persist(); render(); event.target.reset(); $('title').focus();
+    const values = [$('title').value, $('subject').value, $('minutes').value];
+    if (editingId !== null) {
+      const index = tasks.findIndex(t => t.id === editingId);
+      if (index < 0) throw new Error('Task no longer exists.');
+      tasks[index] = updateTask(tasks[index], ...values, $('due-date').value);
+    } else {
+      tasks.push(makeTask(...values, crypto.randomUUID(), $('due-date').value));
+    }
+    persist(); endEdit(); render(); $('title').focus();
   } catch (error) { $('title').setCustomValidity(error.message); $('title').reportValidity(); }
 });
 $('title').addEventListener('input', () => $('title').setCustomValidity(''));
