@@ -9,6 +9,7 @@ A responsive study dashboard for students who want to plan tasks and run focused
 - Add study tasks with a subject, estimated duration and optional due date
 - Edit task details and due dates, cancel edits, mark tasks complete, remove tasks and filter by status
 - See completion percentage and remaining study time
+- View completed tasks and remaining minutes grouped by subject
 - Run, pause and reset a 25-minute focus timer
 - Keep tasks in browser storage between visits
 - Responsive layout, keyboard focus indicators and a custom SVG icon
