@@ -1,4 +1,4 @@
-import { makeTask, summarize, filterTasks, formatTime, updateTask } from './planner.js';
+import { makeTask, summarize, filterTasks, formatTime, updateTask, summarizeSubjects } from './planner.js';
 const $ = id => document.getElementById(id);
 const key = 'studysprint.tasks.v1';
 let tasks = [];
@@ -53,6 +53,20 @@ function render() {
     edit.setAttribute('aria-label', 'Edit ' + task.title);
     edit.addEventListener('click', () => editTask(task));
     row.append(check, copy, edit, remove); list.append(row);
+  }
+  const subjects = $('subject-list');
+  subjects.replaceChildren();
+  const breakdown = summarizeSubjects(tasks);
+  if (!breakdown.length) {
+    const empty = document.createElement('li'); empty.className = 'muted';
+    empty.textContent = 'Add tasks to see your subject breakdown.'; subjects.append(empty);
+  }
+  for (const group of breakdown) {
+    const item = document.createElement('li'); item.className = 'subject-row';
+    const label = document.createElement('strong'); label.textContent = group.subject;
+    const detail = document.createElement('small');
+    detail.textContent = group.completed + '/' + group.total + ' complete · ' + group.remainingMinutes + ' min left';
+    item.append(label, detail); subjects.append(item);
   }
   const stats = summarize(tasks);
   $('count').textContent = stats.total + ' tasks';
