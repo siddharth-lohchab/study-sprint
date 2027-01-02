@@ -33,3 +33,17 @@ export function formatTime(seconds) {
 export function updateTask(task, title, subject, minutes, dueDate = '') {
   return { ...makeTask(title, subject, minutes, task.id, dueDate), done: task.done };
 }
+
+export function summarizeSubjects(tasks) {
+  const groups = new Map();
+  for (const task of tasks) {
+    const subject = task.subject.trim();
+    const key = subject.toLocaleLowerCase();
+    if (!groups.has(key)) groups.set(key, { subject, total: 0, completed: 0, remainingMinutes: 0 });
+    const group = groups.get(key);
+    group.total++;
+    if (task.done) group.completed++;
+    else group.remainingMinutes += task.minutes;
+  }
+  return [...groups.values()].sort((a, b) => b.remainingMinutes - a.remainingMinutes || a.subject.localeCompare(b.subject));
+}
